@@ -1,0 +1,25 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="good_island_mob"
+version="1.0.0"
+displayName="GoodIslandMob"
+authors="Mizi,Csdy,Kiri34.Player_IX"
+description='''
+'''
+
+[[dependencies.no_smithing_template]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.no_smithing_template]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1]"
+    ordering="NONE"
+    side="BOTH"
