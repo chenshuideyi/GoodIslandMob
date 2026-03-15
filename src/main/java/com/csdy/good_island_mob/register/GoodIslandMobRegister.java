@@ -28,7 +28,7 @@ public class GoodIslandMobRegister {
                                     (EntityType<GoodIslandMob> type, Level level) ->
                                             new GoodIslandMob(type, level, true),
                                     MobCategory.MONSTER)
-                            .sized(2f, 2f)
+                            .sized(1.5f, 1.5f)
                             .clientTrackingRange(14)
                             .build(GoodIslandMobModMain.MODID+"gorilla"));
 

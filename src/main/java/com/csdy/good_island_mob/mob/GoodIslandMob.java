@@ -3,23 +3,19 @@ package com.csdy.good_island_mob.mob;
 import com.csdy.good_island_mob.mob.goal.GoodIslandMobAttackGoal;
 import lombok.Getter;
 import lombok.Setter;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
-import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.ServerLevelAccessor;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.core.animation.AnimatableManager;
@@ -27,15 +23,11 @@ import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-import javax.annotation.Nullable;
-
 @Getter @Setter
 public class GoodIslandMob extends PathfinderMob implements GeoEntity {
 
     private static final EntityDataAccessor<Integer> DATA_LEVEL =
             SynchedEntityData.defineId(GoodIslandMob.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Boolean> DATA_IS_ATTACKING =
-            SynchedEntityData.defineId(GoodIslandMob.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_IS_HOSTILE =
             SynchedEntityData.defineId(GoodIslandMob.class, EntityDataSerializers.BOOLEAN);
     
@@ -50,14 +42,12 @@ public class GoodIslandMob extends PathfinderMob implements GeoEntity {
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
         controllerRegistrar.add(new AnimationController<>(this, "controller", 5, event -> {
-            if (this.getIsAttacking()) {
-                return event.setAndContinue(RawAnimation.begin().thenPlay("attack"));
-            }
+            // 这里只负责 走路 和 待机
             if (event.isMoving()) {
                 return event.setAndContinue(RawAnimation.begin().thenLoop("walk"));
             }
             return event.setAndContinue(RawAnimation.begin().thenLoop("idle"));
-        }));
+        }).triggerableAnim("attack_trigger", RawAnimation.begin().thenPlay("attack")));
     }
 
     @Override
@@ -69,7 +59,6 @@ public class GoodIslandMob extends PathfinderMob implements GeoEntity {
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(DATA_LEVEL, 1);
-        this.entityData.define(DATA_IS_ATTACKING, false);
         this.entityData.define(DATA_IS_HOSTILE, false);
     }
 
@@ -83,14 +72,6 @@ public class GoodIslandMob extends PathfinderMob implements GeoEntity {
         return this.entityData.get(DATA_LEVEL);
     }
 
-    public void setIsAttacking(boolean attacking) {
-        this.entityData.set(DATA_IS_ATTACKING, attacking);
-    }
-
-    public boolean getIsAttacking() {
-        return this.entityData.get(DATA_IS_ATTACKING);
-    }
-
     public void setHostile(boolean hostile) {
         this.entityData.set(DATA_IS_HOSTILE, hostile);
     }
@@ -100,7 +81,7 @@ public class GoodIslandMob extends PathfinderMob implements GeoEntity {
     }
 
     private void refreshStatsByLevel(int level) {
-        double multiplier = 1.0 + (level - 1) * 0.1;
+        double multiplier = 1.0 + (level - 1);
 
         var healthAttr = this.getAttribute(Attributes.MAX_HEALTH);
         if (healthAttr != null) {

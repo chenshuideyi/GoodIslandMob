@@ -9,15 +9,16 @@ displayName="GoodIslandMob"
 authors="Mizi,Csdy,Kiri34.Player_IX"
 description='''
 '''
+logoFile="logo.png"
 
-[[dependencies.no_smithing_template]]
+[[dependencies.good_island_mob]]
     modId="forge"
     mandatory=true
     versionRange="[47,)"
     ordering="NONE"
     side="BOTH"
 
-[[dependencies.no_smithing_template]]
+[[dependencies.good_island_mob]]
     modId="minecraft"
     mandatory=true
     versionRange="[1.20.1]"
